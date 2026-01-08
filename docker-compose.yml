@@ -1,0 +1,25 @@
+version: "3.8"
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: olympic-db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword # Cambia esta contraseña
+      MYSQL_DATABASE: olympic # Nombre de la base de datos
+      MYSQL_USER: olympic_user # Usuario opcional
+      MYSQL_PASSWORD: userpassword # Contraseña del usuario
+    ports:
+      - "3306:3306" # Acceso desde host si lo necesitas
+    volumes:
+      - db_data:/var/lib/mysql # Persistencia de datos
+      - ./data/olympic_winners.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db_data:
